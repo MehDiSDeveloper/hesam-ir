@@ -13,3 +13,4 @@ data/staticfiles
 !README.md
 data/geoip
 data/promo
+OWNER-*

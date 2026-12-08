@@ -33,3 +33,6 @@ Thumbs.db
 # promo recording copy (restored from a production backup by promo/up.sh)
 data/promo/
 promo/node_modules/
+
+# owner emergency guide and secrets: local only, never commit
+/OWNER-*
