@@ -1,4 +1,8 @@
-<!-- Moved out of CLAUDE.md so it loads only when needed. Keep it current. -->
+# Design: colour, components, motion, type and theme
+
+What: the colour tokens and what each hue means, bands, photo wash, the ambient background, RTL rules, fonts, the theme switch.
+Read when: you change a template, CSS, an animation or a colour.
+Not here: what `app.js` does and how texts are translated (`docs/agents/architecture.md`).
 
 ## The design system
 
@@ -131,3 +135,16 @@ under `localStorage["naderirad-theme"]`. That key is read **twice**: by
 one is pre-paint on purpose — deferring it to `app.js` repaints one frame in,
 which is exactly the flash it prevents. **If you rename the key, rename it in
 both places.**
+
+## Rules that look like bugs
+
+- **The QR plate is light in both themes** (`--qr-plate`, `--qr-ink`, defined
+  once in `:root`). Do not "fix" it to follow dark mode: many phone cameras
+  cannot read a light-on-dark code.
+- **Fixed background layers are sized in `lvh`/`svh`, never `dvh` or
+  `innerHeight`.** On a phone the address bar slides away at the start of a
+  scroll and the dynamic viewport grows. Anything sized to it resizes and
+  jumps, and a canvas whose size changes is also cleared. The canvases measure
+  their own box and skip a resize that changes nothing. The network also keeps
+  running through a touch scroll, because pausing it froze the background
+  under the finger.

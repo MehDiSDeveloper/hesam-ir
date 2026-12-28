@@ -1,4 +1,4 @@
-# hesam.ir
+# hasan-naderi.ir
 
 The personal site of **Hassan Naderirad** (حسن نادری‌راد) — portfolio, blog and digital business
 card, in Persian, English and German.
@@ -10,10 +10,9 @@ Django 5 · SQLite · one container · no build step · no JavaScript framework.
 ## Run it (Docker only)
 
 ```bash
-cp .env.example .env                                           # then set DJANGO_SECRET_KEY
+cp .env.example .env                                           # then set DJANGO_SECRET_KEY and DJANGO_ADMIN_PASSWORD
 docker compose up --build -d
 docker compose exec web python manage.py seed_profile          # the real content, all three languages
-docker compose exec web python manage.py createsuperuser       # to edit content at /admin/
 ```
 
 Then open <http://localhost:8007>. `./data` is mounted as the volume — the database, uploads and
@@ -28,7 +27,9 @@ collected static all live there and nothing else needs to persist.
 | `/` | Who this is, in ten seconds: hero, current work, three projects, skills, career, two posts |
 | `/projects/` | Everything built, filterable by tag without a page load |
 | `/projects/<slug>/` | One project as a short case study: the problem, the build, the outcome, the links |
+| `/services/` | The project offer; exists only while the profile has an offer title |
 | `/blog/`, `/blog/<slug>/` | Writing — notes, things learned, things being chewed on |
+| `/articles/`, `/articles/<slug>/` | Papers and long technical pieces, with venue, DOI and PDF |
 | `/about/` | The long version, plus the full timeline |
 | `/resume/` | The same data as a document — the print stylesheet makes it a real PDF |
 | `/contact/` | Direct channels that copy with one tap, plus a form |
@@ -53,17 +54,19 @@ Sign in at `/admin/` and:
   "present".
 - **Posts** — Markdown in the `body` fields. Reading time is counted, not typed.
 - **Skill groups / Skills** — `is_primary` marks the ones worth emphasising.
-- **Messages** — what people sent through the contact form. Read-only.
+- **Articles** — papers and long pieces, with their publication details.
+- **Messages** — what people sent through the contact form. The text is
+  read-only; the status changes here or with the buttons in Bale.
 
 Every text field appears three times: `_fa`, `_en`, `_de`. **Only Persian is
-required** — an empty English or German field falls back to Persian rather than
+required** (a post or article can be in any one language) — an empty English or German field falls back to Persian rather than
 rendering blank, so you can translate the site gradually.
 
 ---
 
 ## Deploying
 
-> **Live:** https://hasan-naderi.ir on the VPS. Where and how it is deployed, and how to ship an update: [CLAUDE.md → Production](CLAUDE.md).
+> **Live:** https://hasan-naderi.ir on the VPS. Where and how it is deployed, and how to ship an update: [docs/agents/production.md](docs/agents/production.md).
 
 Any host that runs a container and gives you one writable directory.
 
@@ -79,11 +82,10 @@ Any host that runs a container and gives you one writable directory.
    | `DJANGO_CSRF_TRUSTED_ORIGINS` | `https://yourdomain` — the contact form and admin need it. |
    | `DJANGO_SITE_URL` | The real domain. The canonical tag, the `hreflang` links, the sitemap **and the QR code** are built from it. |
    | `DJANGO_GEO_COUNTRY_HEADER` | The header your proxy puts the visitor's country in (Cloudflare: `HTTP_CF_IPCOUNTRY`). Without it, put a country `.mmdb` (DB-IP "IP to Country Lite" or GeoLite2-Country) at `data/geoip/country.mmdb` and set `DJANGO_GEO_CLIENT_IP_HEADER` (e.g. `HTTP_X_REAL_IP`) if a proxy sits in front. With neither, every first visit stays Persian. |
+   | `DJANGO_ADMIN_USERNAME`, `DJANGO_ADMIN_PASSWORD` | The admin login, re-applied on every boot. Without a password the container does not start. |
 
-4. First boot only: `python manage.py createsuperuser`.
-
-`start.sh` runs `migrate` then `collectstatic` then gunicorn, so a deploy needs
-no manual step.
+`start.sh` runs `migrate`, `ensure_admin` and `collectstatic`, registers the Bale
+webhook if a bot is configured, then starts gunicorn, so a deploy needs no manual step.
 
 ---
 
@@ -101,8 +103,8 @@ separate database server, and skill percentage bars.
 **Coming later:** a lightweight custom admin panel to replace the stock Django
 one.
 
-Architecture, and the reasoning behind each decision, is in
-[CLAUDE.md](CLAUDE.md).
+The project in short is in [CLAUDE.md](CLAUDE.md); the reasoning behind each
+decision is in [docs/agents/architecture.md](docs/agents/architecture.md).
 
 ---
 

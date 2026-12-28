@@ -1,4 +1,8 @@
-<!-- Moved out of CLAUDE.md so it loads only when needed. Keep it current. -->
+# Contact: the form, the Bale bot, the business card
+
+What: the form's rules and spam protection, the Bale notice with its status buttons, `/card/` and the vCard.
+Read when: you touch the contact form, a bot message or button, or the business card.
+Not here: contact channels on the profile (`docs/agents/architecture.md`); the live bot and its token (`docs/agents/production.md`).
 
 ## The contact form
 
@@ -28,9 +32,10 @@ changes the status and redraws the notification. Only chats in
 to the bot gets only their chat id (that is how the owner finds theirs). Sending
 runs in a daemon thread so a slow Bale never delays the redirect. Updates come
 to `/bale/<secret>/` (outside the language prefix; the secret is derived from
-`SECRET_KEY`), registered on boot by `start.sh` → `bale_webhook`, which needs
+`SECRET_KEY` and the token unless `BALE_WEBHOOK_SECRET` sets one), registered on boot by `start.sh` → `bale_webhook`, which needs
 an https `DJANGO_SITE_URL`; without one, `manage.py bale_poll` long-polls
-instead. No token → nothing is sent. Pinned in `tests/test_bale.py`.
+instead. A press edits its own notice and a second press changes nothing;
+keep it so (`G:\Repos\_rules\bot-buttons.md`). No token → nothing is sent. Pinned in `tests/test_bale.py`.
 
 Nothing is emailed. Messages land in the database and are read at
 `/admin/content/message/`. Adding email means one `send_mail` in

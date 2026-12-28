@@ -1,4 +1,8 @@
-<!-- Moved out of CLAUDE.md so it loads only when needed. Keep it current. -->
+# Architecture: content, languages, URLs, dates, JavaScript, admin
+
+What: models and seeds, posts, articles, services, translation columns, URLs and SEO, geo language, Jalali dates, `app.js`, the admin, where it grows.
+Read when: you change models, content, routes, SEO, translations, JavaScript behaviour or the admin.
+Not here: look and CSS (`docs/agents/design.md`); the form and the bot (`docs/agents/contact.md`); the server (`docs/agents/production.md`).
 
 ## Content lives in the database, not in the code
 
@@ -24,6 +28,7 @@ figure or date is invented: the four `/projects/` entries are areas of practice
 (delay analysis, baseline schedule, progress control, ICB project management),
 and career/education rows, location, languages and contact channels stay empty
 until he gives the real values — see `seed_profile`'s docstring.
+
 **Project work is income, so it has its own page.** `Profile.offer_*` holds the
 headline, lede and Markdown long form; `Service` rows are the promise cards
 (end to end, quick start / fast delivery, agreed price, work modes). They show
@@ -58,6 +63,14 @@ Two deliberate absences:
   is, and it means "show this in the hero strip".
 - **There is no view counter and no "years of experience" field.** Both are
   claims a personal site cannot back up.
+
+## Contact channels: `Profile.links`
+
+- **Every key in `Profile.links` needs two things**: an icon `#i-<key>` in
+  `templates/partials/icons.html` and a label `channel.<key>` in
+  `apps/core/i18n.py`. The key for mail is `email`, not `mail` — both icon ids
+  exist for that reason. A missing icon is an empty button; a missing label
+  renders as the key.
 
 ## Translation: one column per language
 
@@ -237,6 +250,5 @@ rewritten:
   when concurrent writes get heavy or a second machine needs the same data —
   not before, because a separate database is the single biggest line on the
   hosting bill.
-- **Tests.** The three worth writing first: every route answers 200 in all
-  three languages; `Translatable.tr` falls back rather than returning empty;
-  and the contact form's honeypot and throttle both refuse without saving.
+- **Tests.** Still worth writing: `Translatable.tr` falls back rather than
+  returning empty.
